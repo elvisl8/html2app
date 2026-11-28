@@ -17,8 +17,9 @@ final _appDir = RegExp(r'^Payload/[^/]+\.app/');
 ///
 /// Throws [ArgumentError] for an empty name, an invalid package id, or a
 /// non-URL source without an entry page, and [FormatException] if the
-/// template has no `.app`, no `Info.plist`, or a `Info.plist` key that is
-/// being patched is missing.
+/// template has no `.app`, no `Info.plist`, a `Info.plist` key that is
+/// being patched is missing, or `Info.plist` is a binary plist (the
+/// template build converts it to XML; see `scripts/build_template_ipa.sh`).
 Uint8List buildUnsignedIpa({
   required Uint8List template,
   required AppSpec spec,
@@ -62,8 +63,15 @@ Uint8List buildUnsignedIpa({
   final pi = indexOf(plistPath);
   if (pi < 0) throw const FormatException('Template has no Info.plist');
   final plist = entries[pi];
+  final plistBytes = plist.data;
+  if (_isBinaryPlist(plistBytes)) {
+    throw const FormatException(
+      'Info.plist is a binary plist; rebuild the template with '
+      'plutil -convert xml1 (see scripts/build_template_ipa.sh)',
+    );
+  }
   final version = spec.options.versionName.trim();
-  final patched = _replacePlistStrings(utf8.decode(plist.data), {
+  final patched = _replacePlistStrings(utf8.decode(plistBytes), {
     'CFBundleIdentifier': spec.packageId,
     'CFBundleDisplayName': name,
     'CFBundleName': name,
@@ -104,6 +112,18 @@ Uint8List buildUnsignedIpa({
 
   return writeZip(entries);
 }
+
+/// `bplist00` magic at the start of a binary property list.
+bool _isBinaryPlist(Uint8List bytes) =>
+    bytes.length >= 8 &&
+    bytes[0] == 0x62 && // b
+    bytes[1] == 0x70 && // p
+    bytes[2] == 0x6c && // l
+    bytes[3] == 0x69 && // i
+    bytes[4] == 0x73 && // s
+    bytes[5] == 0x74 && // t
+    bytes[6] == 0x30 && // 0
+    bytes[7] == 0x30; // 0
 
 /// Replaces the `<string>` value following each `<key>` in [plist].
 /// Throws [FormatException] if a key is missing.

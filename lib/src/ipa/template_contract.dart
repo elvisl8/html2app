@@ -1,4 +1,8 @@
 /// Constants shared between the template IPA and the patcher.
+///
+/// The template's `Info.plist` must stay in XML format: xcodebuild writes a
+/// binary plist, and `scripts/build_template_ipa.sh` converts it back with
+/// `plutil -convert xml1`. The patcher rejects binary plists outright.
 const kIpaTemplateBundleId = 'de.devilapi.html2app.template';
 
 /// Path of `config.json` relative to the `.app` directory.

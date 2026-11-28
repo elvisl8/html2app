@@ -204,6 +204,31 @@ void main() {
     );
   });
 
+  test('binary Info.plist throws a clear FormatException', () {
+    // xcodebuild writes Info.plist as a binary plist; the patcher only
+    // handles XML. The error must say so instead of failing in utf8.decode
+    // with "Missing extension byte".
+    const binaryPlistBase64 =
+        'YnBsaXN0MDDUAQIDBAUGBQdfEBNDRkJ1bmRsZURpc3BsYXlOYW1lXxASQ0ZCdW5kbGVJZGVudGlmaWVyXENGQnVuZGxlTmFtZV8QGkNGQnVuZGxlU2hvcnRWZXJzaW9uU3RyaW5nWFRlbXBsYXRlXxAdZGUuZGV2aWxhcGkuaHRtbDJhcHAudGVtcGxhdGVTMS4wCBEnPElmb48AAAAAAAABAQAAAAAAAAAIAAAAAAAAAAAAAAAAAAAAkw==';
+    final binary = writeZip([
+      for (final e in readZip(template))
+        if (e.name == _plistPath)
+          ZipEntry.deflated(e.name, base64.decode(binaryPlistBase64))
+        else
+          e,
+    ]);
+    expect(
+      () => buildUnsignedIpa(template: binary, spec: spec()),
+      throwsA(
+        isA<FormatException>().having(
+          (e) => e.message,
+          'message',
+          contains('binary plist'),
+        ),
+      ),
+    );
+  });
+
   test('local spec without an entry page throws ArgumentError', () {
     expect(
       () => buildUnsignedIpa(
