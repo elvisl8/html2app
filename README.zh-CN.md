@@ -61,6 +61,21 @@ APK 生成后：
 
 **生成 IPA** 把同一个网站打成未签名的 `.ipa` 而不是 APK：给 `template-ios/` 里的 iOS 模板打补丁。iOS 不能像 Android 那样在浏览器里自签名，所以 IPA 没有“安装”按钮——保存或分享文件后，用 AltStore 或 Sideloadly 以自己的 Apple ID 侧载。IPA 不用你的 html2app 签名密钥签名，侧载工具在安装时用你的 Apple ID 签名。
 
+### 安装未签名的 IPA
+
+不用越狱。IPA 未签名，用自己的 Apple ID 签名后侧载安装：
+
+**Sideloadly**（最简单，Windows 和 macOS）：
+1. 安装 [Sideloadly](https://sideloadly.io/)，iPhone 用数据线连电脑，手机上点“信任”。
+2. 把 `.ipa` 拖进 Sideloadly，输 Apple ID 和密码，点 Start。
+3. 首次打开会提示“未受信任的开发者”，去 设置 → 通用 → VPN 与设备管理，信任你的 Apple ID 即可。
+
+免费 Apple ID 签的 App **7 天过期**，过期后用 Sideloadly 再装一次。Apple ID 开了双重验证的话，密码用 [appleid.apple.com](https://appleid.apple.com) 生成的“App 专用密码”。
+
+**AltStore**（经常装的话更方便）：电脑装 AltServer，手机装好 AltStore 后在 AltStore 里安装 IPA。手机和电脑在同一 Wi-Fi 下时，AltStore 会在后台自动续签，不用每周插线。免费账号最多同时装 3 个 App。
+
+**TrollStore**（仅 iOS 14.0–16.6.1 和 17.0）：装一次永久有效，不用重签，装好后也不用电脑。
+
 ### 我的应用
 
 每个生成的应用都会记在 **我的应用** 里（应用栏的网格图标），包括设置和一份小图标。点一个就能载回表单，改完再点 **生成 APK**（或 **生成 IPA**）：包名不变，新 APK 就是一次更新。本地文件不会跟着已保存的应用一起存——文件夹或文件要重新选。删除条目只会从列表里移除。

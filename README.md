@@ -61,6 +61,21 @@ Regenerating an app with the same package ID installs as an update over the old 
 
 **Generate IPA** builds the same site as an unsigned `.ipa` instead of an APK: patching the iOS template in `template-ios/`. Unlike Android, iOS cannot self-sign in the browser, so the IPA has no Install button — save or share the file, then sideload it with AltStore or Sideloadly using your own Apple ID. The IPA is not signed with your html2app signing key; the sideloading tool signs it with your Apple ID when you install it.
 
+### Installing the unsigned IPA
+
+No jailbreak is needed. The IPA is unsigned, so install it by signing it with your own Apple ID:
+
+**Sideloadly** (simplest, Windows and macOS):
+1. Install [Sideloadly](https://sideloadly.io/), connect the iPhone with a cable and tap Trust on the phone.
+2. Drag the `.ipa` into Sideloadly, enter your Apple ID and password, and tap Start.
+3. When the app first opens, iOS says the developer is untrusted: go to Settings → General → VPN & Device Management and trust your Apple ID.
+
+A free Apple ID signs apps for **7 days**; after that, install again with Sideloadly. If your Apple ID has two-factor authentication, use an [app-specific password](https://appleid.apple.com) instead of your account password.
+
+**AltStore** (best for regular use): install AltServer on your computer, install AltStore on the iPhone, then install the IPA from AltStore. While the iPhone and the computer are on the same Wi-Fi, AltStore re-signs apps in the background, so you don't have to plug in every week. A free account can hold 3 apps at a time.
+
+**TrollStore** (iOS 14.0–16.6.1 and 17.0 only): installs unsigned IPAs permanently with no re-signing and no computer needed afterwards.
+
 ### My apps
 
 Every generated app is remembered under **My apps** (the grid icon in the app bar) with its settings and a small copy of its icon. Tap one to load it back into the form, change what you like and tap **Generate APK** (or **Generate IPA**) again: it keeps its package ID, so the new APK installs as an update. Local files are not stored with a saved app — pick the folder or file again. Deleting an entry only removes it from the list.
