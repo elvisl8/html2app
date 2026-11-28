@@ -8,7 +8,7 @@ import '../site_files.dart';
 import 'template_contract.dart';
 
 /// Matches the `.app` directory inside `Payload/`; group 0 is the directory
-/// prefix, e.g. `Payload/Template.app/`.
+/// prefix, e.g. `Payload/TemplateApp.app/`.
 final _appDir = RegExp(r'^Payload/[^/]+\.app/');
 
 /// Patches [template] for [spec] and returns an unsigned IPA.

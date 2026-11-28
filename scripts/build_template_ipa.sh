@@ -7,7 +7,7 @@ xcodebuild -project TemplateApp.xcodeproj -scheme TemplateApp -configuration Rel
 mkdir -p "$root/assets"
 rm -rf "$root/template-ios/Payload" "$root/template-ios/template.ipa"
 mkdir -p "$root/template-ios/Payload"
-cp -R "$root/template-ios/build/Build/Products/Release-iphoneos/Template.app" "$root/template-ios/Payload/"
+cp -R "$root/template-ios/build/Build/Products/Release-iphoneos/TemplateApp.app" "$root/template-ios/Payload/"
 cd "$root/template-ios"
 zip -qry template.ipa Payload
 cp template.ipa "$root/assets/template.ipa"
