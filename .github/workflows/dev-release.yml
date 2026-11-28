@@ -87,13 +87,17 @@ jobs:
 
   test-app:
     name: Test app
-    needs: build-template
+    needs: [build-template, build-template-ipa]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: template-apk
+          path: assets
+      - uses: actions/download-artifact@v4
+        with:
+          name: template-ipa
           path: assets
       - uses: subosito/flutter-action@v2
         with:
