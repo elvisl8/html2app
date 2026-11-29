@@ -14,7 +14,7 @@ html2app 用纯 Dart 在你自己的设备上构建并签署 APK，方法是给�
 
 ## 亮点
 
-- **打开即用** — 网页版 https://elvisl8.github.io/html2app/ 不用安装，最新开发版在 https://elvisl8.github.io/html2app/dev/。生成器本身也有 Android、iOS、Linux、Windows、macOS 原生应用。
+- **打开即用** — 网页版 [html2app](https://elvisl8.github.io/html2app/) 不用安装，最新开发版在 [开发版](https://elvisl8.github.io/html2app/dev/)。生成器本身也有 Android、iOS、Linux、Windows、macOS 原生应用。
 - **三种来源** — 网址、根目录含 `index.html` 的文件夹（子文件夹保留，相对链接、图片和脚本照常工作），或一个自包含的 `.html` 文件。
 - **真正离线** — 文件夹或单个文件来源的网站打进 APK 的 `assets/site/`，从设备本地加载，不用联网。
 - **密钥在你手里，更新不断档** — 首次使用生成签名密钥，存在本机。用同一个包名重新生成，安装时就是原地更新。备份密钥后可以在任何设备上恢复。
@@ -26,7 +26,7 @@ html2app 用纯 Dart 在你自己的设备上构建并签署 APK，方法是给�
 
 ## 下载
 
-**网页版：** 在浏览器打开 [https://elvisl8.github.io/html2app/](https://elvisl8.github.io/html2app/)（最新开发版：[https://elvisl8.github.io/html2app/dev/](https://elvisl8.github.io/html2app/dev/)）。
+**网页版：** 在浏览器打开 [html2app](https://elvisl8.github.io/html2app/)（最新开发版：[开发版](https://elvisl8.github.io/html2app/dev/)）。
 
 **应用：** 在 [Releases](https://github.com/elvisl8/html2app/releases) 页面下载（`N` 是构建号）：
 
@@ -112,11 +112,11 @@ flutter run                 # 或：flutter build apk / ios / linux / windows / 
 
 ## 维护者：发布与 CI
 
-每次推送到 `master` 都会跑 `.github/workflows/dev-release.yml`：测试、构建 Android、iOS、Linux、Windows、macOS 和网页版，并发布一个带全部文件和 `SHA256SUMS.txt` 的预发布 `dev-N`。最新开发版的网页应用部署在 https://elvisl8.github.io/html2app/dev/。
+每次推送到 `master` 都会跑 `.github/workflows/dev-release.yml`：测试、构建 Android、iOS、Linux、Windows、macOS 和网页版，并发布一个带全部文件和 `SHA256SUMS.txt` 的预发布 `dev-N`。最新开发版的网页应用部署在 [开发版](https://elvisl8.github.io/html2app/dev/)。
 
 Android versionCode 来自工作流运行号。不要重命名或重建 `dev-release.yml`：计数器会重启，新构建会被当成降级。
 
-要发正式版，跑 **Actions -> Release -> Run workflow**（`.github/workflows/release.yml`），版本号填如 `1.0.1`。它会把最新 `dev-N` 构建（或你指定的那一个）的文件原样复制进 `v1.0.1` 发布，所以发出去的就是 CI 测过的二进制，同时把网页应用重新发布到 https://elvisl8.github.io/html2app/。先改 `pubspec.yaml` 里的 `version:`，让应用报告同样的版本。请发布最新的开发版：`github.token` 无法给工作流文件与 master 不同的旧提交打标签。一次性设置：Settings -> Pages -> Source：**GitHub Actions**；Settings -> Environments -> `github-pages` -> Deployment branches 须允许 `master`。
+要发正式版，跑 **Actions -> Release -> Run workflow**（`.github/workflows/release.yml`），版本号填如 `1.0.1`。它会把最新 `dev-N` 构建（或你指定的那一个）的文件原样复制进 `v1.0.1` 发布，所以发出去的就是 CI 测过的二进制，同时把网页应用重新发布到 [html2app](https://elvisl8.github.io/html2app/)。先改 `pubspec.yaml` 里的 `version:`，让应用报告同样的版本。请发布最新的开发版：`github.token` 无法给工作流文件与 master 不同的旧提交打标签。一次性设置：Settings -> Pages -> Source：**GitHub Actions**；Settings -> Environments -> `github-pages` -> Deployment branches 须允许 `master`。
 
 Android APK 用你自己的密钥签名，通过仓库 secrets 提供。没有这些 secrets 时 CI 用调试密钥签名（发布说明里会写），用户装正式签名版之前必须先卸载调试签名版。用 JDK 17-21 创建 keystore：
 
