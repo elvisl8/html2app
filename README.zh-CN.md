@@ -116,7 +116,7 @@ flutter run                 # 或：flutter build apk / ios / linux / windows / 
 
 Android versionCode 来自工作流运行号。不要重命名或重建 `dev-release.yml`：计数器会重启，新构建会被当成降级。
 
-要发正式版，跑 **Actions -> Release -> Run workflow**（`.github/workflows/release.yml`），版本号填如 `2.1.0`。它会把最新 `dev-N` 构建（或你指定的那一个）的文件原样复制进 `v2.1.0` 发布，所以发出去的就是 CI 测过的二进制，同时把网页应用重新发布到 https://elvisl8.github.io/html2app/。先改 `pubspec.yaml` 里的 `version:`，让应用报告同样的版本。请发布最新的开发版：`github.token` 无法给工作流文件与 master 不同的旧提交打标签。一次性设置：Settings -> Pages -> Source：**GitHub Actions**；Settings -> Environments -> `github-pages` -> Deployment branches 须允许 `master`。
+要发正式版，跑 **Actions -> Release -> Run workflow**（`.github/workflows/release.yml`），版本号填如 `1.0.1`。它会把最新 `dev-N` 构建（或你指定的那一个）的文件原样复制进 `v1.0.1` 发布，所以发出去的就是 CI 测过的二进制，同时把网页应用重新发布到 https://elvisl8.github.io/html2app/。先改 `pubspec.yaml` 里的 `version:`，让应用报告同样的版本。请发布最新的开发版：`github.token` 无法给工作流文件与 master 不同的旧提交打标签。一次性设置：Settings -> Pages -> Source：**GitHub Actions**；Settings -> Environments -> `github-pages` -> Deployment branches 须允许 `master`。
 
 Android APK 用你自己的密钥签名，通过仓库 secrets 提供。没有这些 secrets 时 CI 用调试密钥签名（发布说明里会写），用户装正式签名版之前必须先卸载调试签名版。用 JDK 17-21 创建 keystore：
 
