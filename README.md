@@ -14,7 +14,7 @@ html2app builds a signed APK **on your own device**, in pure Dart, by patching a
 
 ## Highlights
 
-- **Use it instantly** — the web app at [html2app](https://elvisl8.github.io/html2app/) needs no install; the newest dev build is at [html2app/dev](https://elvisl8.github.io/html2app/dev/). The generator itself also runs as a native app on Android, iOS, Linux, Windows and macOS.
+- **Use it instantly** — the web app at [https://elvisl8.github.io/html2app/](https://elvisl8.github.io/html2app/) needs no install; the newest dev build is at [https://elvisl8.github.io/html2app/dev/](https://elvisl8.github.io/html2app/dev/). The generator itself also runs as a native app on Android, iOS, Linux, Windows and macOS.
 - **Three sources** — a website URL, a folder with `index.html` at its root (subfolders kept, so relative links, images and scripts keep working), or one self-contained `.html` file.
 - **Truly offline** — sites from a folder or a single file are packed into the APK under `assets/site/` and load from the device, no network needed.
 - **Your key, your updates** — a signing key is created on first use and stored per install. Regenerating an app with the same package ID installs as an update over the old one. Back the key up and restore it on any device.
@@ -26,7 +26,7 @@ html2app builds a signed APK **on your own device**, in pure Dart, by patching a
 
 ## Download
 
-**Web:** use it in the browser at [html2app](https://elvisl8.github.io/html2app/) (newest development build: [html2app/dev](https://elvisl8.github.io/html2app/dev/)).
+**Web:** use it in the browser at [https://elvisl8.github.io/html2app/](https://elvisl8.github.io/html2app/) (newest development build: [https://elvisl8.github.io/html2app/dev/](https://elvisl8.github.io/html2app/dev/)).
 
 **Apps:** grab a build from the [Releases](https://github.com/elvisl8/html2app/releases) page (`N` is the build number):
 
@@ -112,11 +112,11 @@ Tests that verify generated APKs use `apksigner`, `aapt2` and `zipalign` from th
 
 ## Maintainer: releases and CI
 
-Every push to `master` runs `.github/workflows/dev-release.yml`: it tests, builds Android, iOS, Linux, Windows, macOS and the web app, and publishes a prerelease `dev-N` with all files plus `SHA256SUMS.txt`. The web app of the newest dev build is deployed to [html2app/dev](https://elvisl8.github.io/html2app/dev/).
+Every push to `master` runs `.github/workflows/dev-release.yml`: it tests, builds Android, iOS, Linux, Windows, macOS and the web app, and publishes a prerelease `dev-N` with all files plus `SHA256SUMS.txt`. The web app of the newest dev build is deployed to [https://elvisl8.github.io/html2app/dev/](https://elvisl8.github.io/html2app/dev/).
 
 Android version codes come from the workflow run number. Do not rename or recreate `dev-release.yml`: the counter would restart and new builds would count as downgrades.
 
-To make a full release, run **Actions -> Release -> Run workflow** (`.github/workflows/release.yml`) with a version like `1.0.1`. It copies the files of the newest `dev-N` build (or the one you name) into a release `v1.0.1`, so it ships exactly the binaries CI tested, and republishes the web app at [html2app](https://elvisl8.github.io/html2app/). Bump `version:` in `pubspec.yaml` first so the apps report the same version. Release the newest dev build: `github.token` cannot tag an older commit whose workflow files differ from master's. One-time setup: Settings -> Pages -> Source: **GitHub Actions**; Settings -> Environments -> `github-pages` -> Deployment branches must allow `master`.
+To make a full release, run **Actions -> Release -> Run workflow** (`.github/workflows/release.yml`) with a version like `1.0.1`. It copies the files of the newest `dev-N` build (or the one you name) into a release `v1.0.1`, so it ships exactly the binaries CI tested, and republishes the web app at [https://elvisl8.github.io/html2app/](https://elvisl8.github.io/html2app/). Bump `version:` in `pubspec.yaml` first so the apps report the same version. Release the newest dev build: `github.token` cannot tag an older commit whose workflow files differ from master's. One-time setup: Settings -> Pages -> Source: **GitHub Actions**; Settings -> Environments -> `github-pages` -> Deployment branches must allow `master`.
 
 The Android APK is signed with your own key, supplied through repository secrets. Without them CI signs with a debug key (the release notes say so), and users must uninstall debug-signed builds before installing release-signed ones. Create a keystore with JDK 17-21:
 
