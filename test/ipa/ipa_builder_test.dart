@@ -69,13 +69,56 @@ void main() {
         color: 0xFF000000,
         fullscreen: false,
         packageId: 'org.example.html2app',
-        options: const AppOptions(versionName: ' 2.5-beta '),
+        options: const AppOptions(versionName: ' 2.5 '),
       ),
     );
     expect(plistValue(ipa, 'CFBundleIdentifier'), 'org.example.html2app');
     expect(plistValue(ipa, 'CFBundleDisplayName'), 'V');
     expect(plistValue(ipa, 'CFBundleName'), 'V');
-    expect(plistValue(ipa, 'CFBundleShortVersionString'), '2.5-beta');
+    expect(plistValue(ipa, 'CFBundleShortVersionString'), '2.5');
+  });
+
+  test('underscores in the package id become dashes on iOS', () {
+    // Apple rejects underscores in bundle ids; Sideloadly/AltStore fail
+    // for ids like my_site.html2app. Android keeps the underscores.
+    final ipa = buildUnsignedIpa(
+      template: template,
+      spec: spec(pkg: 'my_site.html2app'),
+    );
+    expect(plistValue(ipa, 'CFBundleIdentifier'), 'my-site.html2app');
+  });
+
+  test('non-numeric version names fall back to 1.0', () {
+    for (final bad in ['beta 3', '2.5-beta', 'v1.2', '1.2.3.4']) {
+      final ipa = buildUnsignedIpa(
+        template: template,
+        spec: AppSpec(
+          name: 'V',
+          url: 'https://example.org',
+          color: 0xFF000000,
+          fullscreen: false,
+          packageId: 'org.example.html2app',
+          options: AppOptions(versionName: bad),
+        ),
+      );
+      expect(
+        plistValue(ipa, 'CFBundleShortVersionString'),
+        '1.0',
+        reason: bad,
+      );
+    }
+    final good = buildUnsignedIpa(
+      template: template,
+      spec: AppSpec(
+        name: 'V',
+        url: 'https://example.org',
+        color: 0xFF000000,
+        fullscreen: false,
+        packageId: 'org.example.html2app',
+        options: const AppOptions(versionName: '1.0.0'),
+      ),
+    );
+    expect(plistValue(good, 'CFBundleShortVersionString'), '1.0.0');
   });
 
   test('empty version keeps the template version', () {

@@ -144,6 +144,13 @@ final class ViewController: UIViewController, WKNavigationDelegate {
 
     private func buildWebView() {
         let pageConfig = WKWebViewConfiguration()
+        if config.mode == "local",
+           let siteURL = Bundle.main.url(forResource: "site", withExtension: nil) {
+            // Local sites are served over the `app` scheme (see
+            // LocalSiteSchemeHandler) so the page has a real origin.
+            pageConfig.setURLSchemeHandler(
+                LocalSiteSchemeHandler(siteURL: siteURL), forURLScheme: "app")
+        }
         if config.pinchZoom {
             // Pages that disable zoom via <meta name="viewport"> get the
             // restriction rewritten so a pinch can still zoom.
@@ -164,6 +171,7 @@ final class ViewController: UIViewController, WKNavigationDelegate {
 
         let webView = WKWebView(frame: .zero, configuration: pageConfig)
         webView.navigationDelegate = self
+        webView.uiDelegate = self
         webView.allowsBackForwardNavigationGestures = true
         let userAgent = config.userAgent.trimmingCharacters(in: .whitespacesAndNewlines)
         if !userAgent.isEmpty {
@@ -277,11 +285,20 @@ final class ViewController: UIViewController, WKNavigationDelegate {
     private func loadStartPage() {
         if config.mode == "local" {
             guard
-                let siteURL = Bundle.main.url(forResource: "site", withExtension: nil),
-                let entryURL = URL(string: config.entry, relativeTo: siteURL)
+                let siteURL = Bundle.main.url(forResource: "site", withExtension: nil)
             else { return }
             startHost = nil
-            webView.loadFileURL(entryURL, allowingReadAccessTo: siteURL)
+            // Served over the `app` scheme by LocalSiteSchemeHandler so the
+            // page has a real origin (fetch/XHR work); file:// loads the
+            // page but blocks its subresource requests.
+            let entry = config.entry.trimmingCharacters(in: .whitespacesAndNewlines)
+            let path = entry.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+            let encoded = (path.isEmpty ? "index.html" : path)
+                .addingPercentEncoding(withAllowedCharacters: .urlPathAllowed)
+                ?? "index.html"
+            if let url = URL(string: "app://localhost/" + encoded) {
+                webView.load(URLRequest(url: url))
+            }
             return
         }
         guard let url = URL(string: config.url) else { return }
@@ -326,6 +343,14 @@ final class ViewController: UIViewController, WKNavigationDelegate {
             return
         }
         let scheme = url.scheme?.lowercased() ?? ""
+        // Local pages and their subresources must stay in the app. The old
+        // check cancelled every non-http(s) navigation, which included the
+        // file:// URL the start page loads from, so local sites loaded
+        // blank. about:, blob: and data: navigations were cancelled too.
+        if ["file", "about", "blob", "data", "app"].contains(scheme) {
+            decisionHandler(.allow)
+            return
+        }
         if scheme != "http" && scheme != "https" {
             if UIApplication.shared.canOpenURL(url) {
                 UIApplication.shared.open(url)
@@ -387,5 +412,156 @@ final class ViewController: UIViewController, WKNavigationDelegate {
         if (error as NSError).code == NSURLErrorCancelled { return }
         failedURL = url
         errorView?.isHidden = false
+    }
+}
+
+// MARK: - WKUIDelegate
+
+extension ViewController: WKUIDelegate {
+
+    func webView(
+        _ webView: WKWebView,
+        runJavaScriptAlertPanelWithMessage message: String,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping () -> Void
+    ) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler() })
+        present(alert, animated: true)
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        runJavaScriptConfirmPanelWithMessage message: String,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping (Bool) -> Void
+    ) {
+        let alert = UIAlertController(title: nil, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in completionHandler(true) })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in completionHandler(false) })
+        present(alert, animated: true)
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        runJavaScriptTextInputPanelWithPrompt prompt: String,
+        defaultText: String?,
+        initiatedByFrame frame: WKFrameInfo,
+        completionHandler: @escaping (String?) -> Void
+    ) {
+        let alert = UIAlertController(title: nil, message: prompt, preferredStyle: .alert)
+        alert.addTextField { $0.text = defaultText }
+        alert.addAction(UIAlertAction(title: "OK", style: .default) { _ in
+            completionHandler(alert.textFields?.first?.text)
+        })
+        alert.addAction(UIAlertAction(title: "Cancel", style: .cancel) { _ in
+            completionHandler(nil)
+        })
+        present(alert, animated: true)
+    }
+
+    func webView(
+        _ webView: WKWebView,
+        createWebViewWith configuration: WKWebViewConfiguration,
+        for navigationAction: WKNavigationAction,
+        windowFeatures: WKWindowFeatures
+    ) -> WKWebView? {
+        // target="_blank" and window.open(): load in this web view instead
+        // of dropping the navigation.
+        if let url = navigationAction.request.url {
+            webView.load(URLRequest(url: url))
+        }
+        return nil
+    }
+}
+
+/// Serves the bundled local site over the `app` scheme so the page gets a
+/// real origin. Under file://, fetch() and XHR of local JSON/JS modules are
+/// blocked by WKWebView; over a custom scheme they work like any other
+/// same-origin request.
+private final class LocalSiteSchemeHandler: NSObject, WKURLSchemeHandler {
+
+    private let siteRoot: URL
+
+    init(siteURL: URL) {
+        siteRoot = siteURL.resolvingSymlinksInPath()
+    }
+
+    func webView(_ webView: WKWebView, start task: WKURLSchemeTask) {
+        guard let requestURL = task.request.url else {
+            task.didFailWithError(URLError(.badURL))
+            return
+        }
+        let relative = requestURL.path.removingPercentEncoding ?? requestURL.path
+        let trimmed = relative.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        let target = trimmed.isEmpty ? "index.html" : trimmed
+        var fileURL = siteRoot
+            .appendingPathComponent(target)
+            .standardizedFileURL
+            .resolvingSymlinksInPath()
+        // Never serve anything outside the site directory.
+        guard fileURL.path == siteRoot.path || fileURL.path.hasPrefix(siteRoot.path + "/") else {
+            task.didFailWithError(URLError(.fileDoesNotExist))
+            return
+        }
+        var isDirectory: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: fileURL.path, isDirectory: &isDirectory) else {
+            task.didFailWithError(URLError(.fileDoesNotExist))
+            return
+        }
+        if isDirectory.boolValue {
+            fileURL = fileURL.appendingPathComponent("index.html")
+            guard FileManager.default.fileExists(atPath: fileURL.path) else {
+                task.didFailWithError(URLError(.fileDoesNotExist))
+                return
+            }
+        }
+        do {
+            let data = try Data(contentsOf: fileURL)
+            let response = URLResponse(
+                url: requestURL,
+                mimeType: Self.mimeType(for: fileURL.pathExtension),
+                expectedContentLength: data.count,
+                textEncodingName: "utf-8"
+            )
+            task.didReceive(response)
+            task.didReceive(data)
+            task.didFinish()
+        } catch {
+            task.didFailWithError(error)
+        }
+    }
+
+    func webView(_ webView: WKWebView, stop task: WKURLSchemeTask) {
+        // Loads are synchronous and finish immediately; nothing to cancel.
+    }
+
+    private static func mimeType(for extension: String) -> String {
+        switch `extension`.lowercased() {
+        case "html", "htm": return "text/html"
+        case "css": return "text/css"
+        case "js", "mjs": return "text/javascript"
+        case "json", "map": return "application/json"
+        case "png": return "image/png"
+        case "jpg", "jpeg": return "image/jpeg"
+        case "gif": return "image/gif"
+        case "svg": return "image/svg+xml"
+        case "webp": return "image/webp"
+        case "avif": return "image/avif"
+        case "ico": return "image/x-icon"
+        case "woff": return "font/woff"
+        case "woff2": return "font/woff2"
+        case "ttf": return "font/ttf"
+        case "otf": return "font/otf"
+        case "mp3": return "audio/mpeg"
+        case "mp4": return "video/mp4"
+        case "webm": return "video/webm"
+        case "wav": return "audio/wav"
+        case "xml": return "text/xml"
+        case "txt": return "text/plain"
+        case "pdf": return "application/pdf"
+        case "wasm": return "application/wasm"
+        default: return "application/octet-stream"
+        }
     }
 }

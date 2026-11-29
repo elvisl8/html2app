@@ -11,6 +11,20 @@ import 'template_contract.dart';
 /// prefix, e.g. `Payload/TemplateApp.app/`.
 final _appDir = RegExp(r'^Payload/[^/]+\.app/');
 
+/// iOS bundle ids reject `_`: Sideloadly/AltStore fail for ids like
+/// `my_site.html2app`. Convert underscores to dashes for iOS only; the
+/// Android package id keeps its underscores.
+String bundleIdFromPackageId(String packageId) =>
+    packageId.replaceAll('_', '-');
+
+/// `CFBundleShortVersionString` must be a dotted number (`1.2.3`); anything
+/// else (e.g. `beta 3`) makes installers reject the IPA. Fall back to `1.0`.
+String bundleVersionFromVersionName(String versionName) {
+  final version = versionName.trim();
+  if (version.isEmpty) return '1.0';
+  return RegExp(r'^\d+(\.\d+){0,2}$').hasMatch(version) ? version : '1.0';
+}
+
 /// Patches [template] for [spec] and returns an unsigned IPA.
 ///
 /// No signing is done here: the output is the patched, unsigned ZIP.
@@ -72,10 +86,11 @@ Uint8List buildUnsignedIpa({
   }
   final version = spec.options.versionName.trim();
   final patched = _replacePlistStrings(utf8.decode(plistBytes), {
-    'CFBundleIdentifier': spec.packageId,
+    'CFBundleIdentifier': bundleIdFromPackageId(spec.packageId),
     'CFBundleDisplayName': name,
     'CFBundleName': name,
-    if (version.isNotEmpty) 'CFBundleShortVersionString': version,
+    if (version.isNotEmpty)
+      'CFBundleShortVersionString': bundleVersionFromVersionName(version),
   });
   entries[pi] = plist.method == 0
       ? ZipEntry.stored(plist.name, patched)
