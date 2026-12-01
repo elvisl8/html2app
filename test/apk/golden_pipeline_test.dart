@@ -12,9 +12,11 @@ import '../fixtures/mini_template.dart';
 
 /// SHA-256 of the APK produced on the Dart VM; Chrome (dart2js) must match.
 /// The template manifest was renamed from html2apk to html2app, so the
-/// golden moved from 724d4206… to this value (verified stable across runs).
+/// golden moved from 724d4206… to 4cacf165… (verified stable across runs).
+/// It moved again when the AppOptions defaults changed (dark mode always,
+/// hide system bars on), which changes the embedded config.json.
 const _goldenSha256 =
-    '4cacf1658a883b12541272d66ba1146fd1128e29f9886cfc6dd61cfb6b648b3a';
+    'bb12adf6eea292625feb449034a06ba2e87861f5e79e3490bdcf5839d350140b';
 
 void main() {
   test('buildApk on mini template is byte-identical across platforms', () {

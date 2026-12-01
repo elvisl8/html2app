@@ -567,6 +567,7 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await pumpPage(tester, FakeActions());
     expect(find.byKey(const Key('preview-reload')), findsNothing);
+    expect(find.byKey(const Key('preview-status-bar')), findsNothing);
     await tester.tap(find.byKey(const Key('advanced-settings')));
     await tester.pumpAndSettle();
     expect(find.byType(AdvancedSettingsPage), findsOneWidget);
@@ -578,7 +579,7 @@ void main() {
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
     expect(find.byKey(const Key('preview-reload')), findsOneWidget);
-    expect(find.byKey(const Key('preview-status-bar')), findsNothing);
+    expect(find.byKey(const Key('preview-status-bar')), findsOneWidget);
 
     await tester.tap(find.byKey(const Key('advanced-settings')));
     await tester.pumpAndSettle();

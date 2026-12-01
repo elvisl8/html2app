@@ -49,12 +49,12 @@ class AppOptions {
 
   const AppOptions({
     this.orientation = AppOrientation.auto,
-    this.darkMode = AppDarkMode.off,
+    this.darkMode = AppDarkMode.always,
     this.externalLinks = false,
     this.progressBar = false,
     this.offlinePage = true,
     this.reloadButton = false,
-    this.hideSystemBars = false,
+    this.hideSystemBars = true,
     this.keepScreenOn = false,
     this.pinchZoom = false,
     this.loadingColor = false,

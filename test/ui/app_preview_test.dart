@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:html2app/src/apk/app_options.dart';
 import 'package:html2app/src/ui/app_preview.dart';
 
 void main() {
@@ -9,6 +10,7 @@ void main() {
     String? url = 'https://example.org/',
     Color color = const Color(0xFF2196F3),
     bool fullscreen = false,
+    AppOptions options = const AppOptions(),
   }) => tester.pumpWidget(
     MaterialApp(
       home: Scaffold(
@@ -17,6 +19,7 @@ void main() {
           url: url,
           color: color,
           fullscreen: fullscreen,
+          options: options,
         ),
       ),
     ),
@@ -30,7 +33,11 @@ void main() {
   });
 
   testWidgets('fullscreen hides only the title bar', (tester) async {
-    await pump(tester, fullscreen: true);
+    await pump(
+      tester,
+      fullscreen: true,
+      options: const AppOptions(hideSystemBars: false),
+    );
     expect(find.byKey(const Key('preview-title-bar')), findsNothing);
     expect(find.byKey(const Key('preview-status-bar')), findsOneWidget);
     expect(find.text('My Site'), findsOneWidget); // label only
