@@ -18,7 +18,7 @@ html2app builds a signed APK **on your own device**, in pure Dart, by patching a
 - **Three sources** — a website URL, a folder with `index.html` at its root (subfolders kept, so relative links, images and scripts keep working), or one self-contained `.html` file.
 - **Truly offline** — sites from a folder or a single file are packed into the APK under `assets/site/` and load from the device, no network needed.
 - **Your key, your updates** — a signing key is created on first use and stored per install. Regenerating an app with the same package ID installs as an update over the old one. Back the key up and restore it on any device.
-- **Bilingual** — full Chinese and English UI with a one-tap switch in the app bar; the choice is remembered.
+- **15 languages** — the UI is available in 15 languages; pick one from the language menu in the app bar and the choice is remembered.
 - **Full control** — app name, title-bar color, custom icon, fullscreen, editable package ID, plus advanced settings: screen orientation, dark mode for websites (Android 13+), hide status and navigation bars, keep screen on, loading color, external links, loading bar, offline page with Retry, reload button, pinch to zoom, desktop mode, custom user agent and app version.
 - **My apps** — every generated app is remembered with its settings and icon; tap one to load it back into the form and regenerate it as an update.
 - **Same APK everywhere** — the browser and the native builds produce byte-identical APKs (verified by test).

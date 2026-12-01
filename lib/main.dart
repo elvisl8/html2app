@@ -2,6 +2,7 @@
 // https://github.com/elvisl8/html2app
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'src/apk_actions.dart';
@@ -28,24 +29,41 @@ class Html2AppApp extends StatelessWidget {
     // leave every sub-page on the system language.
     return L10n(
       prefs: prefs,
-      child: MaterialApp(
-        title: 'html2app',
-        theme: ThemeData(
-          useMaterial3: true,
-          colorSchemeSeed: const Color(0xFF2196F3),
-        ),
-        darkTheme: ThemeData(
-          useMaterial3: true,
-          brightness: Brightness.dark,
-          colorSchemeSeed: const Color(0xFF2196F3),
-        ),
-        themeMode: ThemeMode.dark,
-        home: GeneratorPage(
-          actions: PlatformApkActions(),
-          savedApps: SavedAppsStore(prefs),
-          loadKey: () => loadOrCreateSigningKey(prefs),
-          replaceKey: (key) => replaceSigningKey(prefs, key),
-        ),
+      // The Builder reads the current language below L10n, so MaterialApp
+      // gets the matching locale (and RTL layout for Arabic) and rebuilds
+      // whenever the language changes.
+      child: Builder(
+        builder: (context) {
+          final language = L10n.of(context).language;
+          return MaterialApp(
+            title: 'html2app',
+            locale: Locale(language.code),
+            supportedLocales: [
+              for (final l in AppLanguage.values) Locale(l.code),
+            ],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            theme: ThemeData(
+              useMaterial3: true,
+              colorSchemeSeed: const Color(0xFF2196F3),
+            ),
+            darkTheme: ThemeData(
+              useMaterial3: true,
+              brightness: Brightness.dark,
+              colorSchemeSeed: const Color(0xFF2196F3),
+            ),
+            themeMode: ThemeMode.dark,
+            home: GeneratorPage(
+              actions: PlatformApkActions(),
+              savedApps: SavedAppsStore(prefs),
+              loadKey: () => loadOrCreateSigningKey(prefs),
+              replaceKey: (key) => replaceSigningKey(prefs, key),
+            ),
+          );
+        },
       ),
     );
   }

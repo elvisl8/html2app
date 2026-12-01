@@ -20,6 +20,8 @@ dependencies:
   share_plus: ^13.3.1
   path_provider: ^2.1.6
   flutter_colorpicker: ^1.1.0
+  flutter_localizations:
+    sdk: flutter
   web: ^1.1.2
   url_launcher: ^6.3.3
 
