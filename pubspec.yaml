@@ -2,7 +2,7 @@ name: html2app
 description: "Turn any website - a website URL, a folder with index.html, or a single HTML file - into an Android app (APK), right on your device."
 publish_to: 'none'
 
-version: 2.1.0+1
+version: 1.0.2+1
 
 environment:
   sdk: ^3.13.4

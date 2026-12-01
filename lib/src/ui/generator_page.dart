@@ -23,7 +23,10 @@ import 'my_apps_page.dart';
 import 'result_page.dart';
 import 'snack.dart';
 
-const _credit = 'Made by devilAPI with <3';
+const _credit = 'Made by elvisl8 with <3';
+// Release version shown in the About dialog; keep in sync with pubspec.yaml
+// and bump it when Elvis releases a new version.
+const _appVersion = '1.0.2';
 const _repoUrl = 'https://github.com/elvisl8/html2app';
 const _defaultColor = Color(0xFF2196F3);
 
@@ -462,6 +465,7 @@ class _GeneratorPageState extends State<GeneratorPage> {
     showAboutDialog(
       context: context,
       applicationName: 'html2app',
+      applicationVersion: _appVersion,
       applicationLegalese: '$_credit\n$_repoUrl',
       children: [
         const SizedBox(height: 16),
